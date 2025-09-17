@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>申请进度</title>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui/dist/css/layui.css">
+		<style>
+			body {
+			    background-color: #f5f7fa;
+			    padding: 20px;
+			    font-family: "Helvetica Neue", Helvetica, PingFang SC, sans-serif;
+			}
+			.container {
+			    max-width: 1200px;
+			    margin: 0 auto;
+			    background-color: #fff;
+			    border-radius: 8px;
+			    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+			    overflow: hidden;
+			}
+			/* 头部样式 */
+			.header {
+			    background-color: #16baaa;
+			    color: #fff;
+			    padding: 18px 30px;
+			    display: flex;
+			    justify-content: space-between;
+			    align-items: center;
+			}
+			.header-title {
+			    font-size: 20px;
+			    font-weight: 600;
+			}
+			.user-info {
+			    display: flex;
+			    align-items: center;
+			    gap: 12px;
+			}
+			.user-avatar {
+			    width: 36px;
+			    height: 36px;
+			    border-radius: 50%;
+			    background-color: #fff;
+			    display: flex;
+			    align-items: center;
+			    justify-content: center;
+			    color: #16baaa;
+			    font-size: 18px;
+			}
+			/* 流程导航样式 */
+			.process-nav {
+			    padding: 30px 0;
+			    background-color: #fafafa;
+			    border-bottom: 1px solid #eee;
+			}
+			.process-list {
+			    display: flex;
+			    justify-content: space-between;
+			    max-width: 800px;
+			    margin: 0 auto;
+			    position: relative;
+			}
+			.process-list::before {
+			    content: "";
+			    position: absolute;
+			    top: 18px;
+			    left: 50px;
+			    right: 50px;
+			    height: 2px;
+			    background-color: #eee;
+			    z-index: 1;
+			}
+			.process-item {
+			    position: relative;
+			    z-index: 2;
+			    text-align: center;
+			    width: 160px;
+			}
+			.process-step {
+			    width: 38px;
+			    height: 38px;
+			    border-radius: 50%;
+			    background-color: #eee;
+			    color: #999;
+			    display: flex;
+			    align-items: center;
+			    justify-content: center;
+			    margin: 0 auto 10px;
+			    font-weight: 700;
+			    transition: all 0.3s;
+			}
+			.process-name {
+			    font-size: 14px;
+			    color: #666;
+			    transition: all 0.3s;
+			}
+			/* 激活和完成状态 */
+			.process-item.active .process-step,
+			.process-item.completed .process-step {
+			    background-color: #16baaa;
+			    color: #fff;
+			}
+			.process-item.active .process-name,
+			.process-item.completed .process-name {
+			    color: #16baaa;
+			}
+			.process-item.active .process-name {
+			    font-weight: 500;
+			}
+			/* 内容区域样式 */
+			.content {
+			    padding: 30px;
+			}
+			.form-section {
+			    margin-bottom: 30px;
+			}
+			.section-title {
+			    font-size: 16px;
+			    color: #333;
+			    margin-bottom: 15px;
+			    font-weight: 500;
+			}
+			/* 表单样式 */
+			.layui-form-item {
+			    margin-bottom: 20px;
+			}
+			.required::before {
+			    content: "*";
+			    color: #ff5722;
+			    margin-right: 4px;
+			}
+			/* 按钮区域 */
+			.btn-group {
+			    display: flex;
+			    justify-content: center;
+			    gap: 15px;
+			    margin-top: 40px;
+			    padding: 20px 0;
+			    border-top: 1px solid #eee;
+			}
+			.layui-btn-normal {
+			    background-color: #16baaa;
+			    border-color: #16baaa;
+			}
+			.layui-btn-normal:hover {
+			    background-color: #14a393;
+			    border-color: #14a393;
+			}
+			/* 进度跟踪 */
+			.progress-detail {
+			    margin-top: 30px;
+			    border-radius: 4px;
+			    border: 1px solid #eee;
+			    overflow: hidden;
+			}
+			.progress-header {
+			    background-color: #fafafa;
+			    padding: 12px 20px;
+			    border-bottom: 1px solid #eee;
+			    font-weight: 500;
+			    color: #333;
+			}
+			.progress-list {
+			    padding: 20px;
+			}
+			.progress-item {
+			    position: relative;
+			    padding-left: 25px;
+			    padding-bottom: 25px;
+			}
+			.progress-item:last-child {
+			    padding-bottom: 0;
+			}
+			.progress-dot {
+			    position: absolute;
+			    left: 0;
+			    top: 4px;
+			    width: 12px;
+			    height: 12px;
+			    border-radius: 50%;
+			    background-color: #16baaa;
+			}
+			.progress-item::before {
+			    content: "";
+			    position: absolute;
+			    left: 5px;
+			    top: 16px;
+			    bottom: 0;
+			    width: 2px;
+			    background-color: #eee;
+			}
+			.progress-item:last-child::before {
+			    display: none;
+			}
+			.progress-title {
+			    font-weight: 500;
+			    color: #333;
+			    margin-bottom: 5px;
+			}
+			.progress-time {
+			    font-size: 12px;
+			    color: #999;
+			    margin-bottom: 8px;
+			}
+			.progress-content {
+			    color: #666;
+			    line-height: 1.6;
+			}
+			/* 响应式适配 */
+			@media screen and (max-width: 768px) {
+			    .process-list {
+			        flex-wrap: wrap;
+			    }
+			    .process-item {
+			        width: 50%;
+			        margin-bottom: 20px;
+			    }
+			    .process-list::before {
+			        display: none;
+			    }
+			    .layui-form-label {
+			        width: 80px;
+			    }
+			    .layui-input-block {
+			        margin-left: 110px;
+			    }
+			    .header {
+			        flex-direction: column;
+			        gap: 15px;
+			        text-align: center;
+			    }
+			}
+		</style>	
+	</head>
+	<body>
+		<div class="container">
+		    <!-- 头部区域 -->
+		    <div class="header">
+		        <div class="header-title">学生奖学金申请系统</div>
+		        <div class="user-info">
+		            <div class="user-avatar"><i class="layui-icon layui-icon-user"></i></div>
+		            <button class="layui-btn layui-btn-mini layui-btn-primary">退出登录</button>
+		        </div>
+		    </div>
+		    <!-- 流程导航 -->
+		    <div class="process-nav">
+		        <div class="process-list">
+		            <div class="process-item completed">
+		                <div class="process-step">1</div>
+		                <div class="process-name">选择奖学金类型</div>
+		            </div>
+		            <div class="process-item active">
+		                <div class="process-step">2</div>
+		                <div class="process-name">填写申请信息</div>
+		            </div>
+		            <div class="process-item">
+		                <div class="process-step">3</div>
+		                <div class="process-name">上传证明材料</div>
+		            </div>
+		            <div class="process-item">
+		                <div class="process-step">4</div>
+		                <div class="process-name">提交审核</div>
+		            </div>
+		            <div class="process-item">
+		                <div class="process-step">5</div>
+		                <div class="process-name">查看审核结果</div>
+		            </div>
+		        </div>
+		    </div>
+		<div class="progress-detail">
+		    <div class="progress-header">申请进度跟踪</div>
+		    <div class="progress-list">
+		        <div class="progress-item">
+		            <div class="progress-dot"></div>
+		            <div class="progress-title">已完成：选择奖学金类型</div>
+		            <div class="progress-time">2025-09-10 14:30:25</div>
+		            <div class="progress-content">已成功选择“国家励志奖学金”类型，进入申请信息填写阶段</div>
+		        </div>
+		        <div class="progress-item">
+		            <div class="progress-dot"></div>
+		            <div class="progress-title">进行中：填写申请信息</div>
+		            <div class="progress-time">当前阶段（未完成）</div>
+		            <div class="progress-content">请完成申请信息填写、材料上传后提交审核</div>
+		        </div>
+		        <div class="progress-item">
+		            <div class="progress-dot" style="background-color: #eee;"></div>
+		            <div class="progress-title" style="color: #999;">待进行：学院初审</div>
+		            <div class="progress-time" style="color: #999;">未开始</div>
+		            <div class="progress-content" style="color: #999;">学院将在您提交申请后3个工作日内完成初审</div>
+		        </div>
+		        <div class="progress-item">
+		            <div class="progress-dot" style="background-color: #eee;"></div>
+		            <div class="progress-title" style="color: #999;">待进行：学校复审</div>
+		            <div class="progress-time" style="color: #999;">未开始</div>
+		            <div class="progress-content" style="color: #999;">学校将在学院初审通过后5个工作日内完成复审</div>
+		        </div>
+		        <div class="progress-item">
+		            <div class="progress-dot" style="background-color: #eee;"></div>
+		            <div class="progress-title" style="color: #999;">待进行：公示及发放</div>
+		            <div class="progress-time" style="color: #999;">未开始</div>
+		            <div class="progress-content" style="color: #999;">审核通过后将进行5个工作日公示，公示无异议后发放奖学金</div>
+		        </div>
+				<div class="btn-group">
+				    <button class="layui-btn layui-btn-normal" id="prevStep" lay-submit lay-filter="nextStep">上一步</button>
+				    <button class="layui-btn layui-btn-normal" lay-submit lay-filter="nextStep">下一步</button>
+				</div>
+		    </div>
+		</div>
+		
+	</body>
+</html>

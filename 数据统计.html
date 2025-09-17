@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>数据统计</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="stylesheet" href="../lib/layui-v2.6.3/css/layui.css" media="all">
+    <link rel="stylesheet" href="../lib/font-awesome-4.7.0/css/font-awesome.min.css" media="all">
+    <link rel="stylesheet" href="../css/public.css" media="all">
+    <style>
+        .top-panel {
+            border: 1px solid #eceff9;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .top-panel > .layui-card-body{
+            height: 60px;
+        }
+        .top-panel-number{
+            line-height:60px;
+            font-size: 30px;
+            border-right:1px solid #eceff9;
+        }
+        .top-panel-tips{
+            line-height:30px;
+            font-size: 12px
+        }
+    </style>
+</head>
+<body>
+<!--<div class="layuimini-container">-->
+<div class="layuimini-main">
+
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-xs12 layui-col-md3">
+
+            <div class="layui-card top-panel">
+                <div class="layui-card-header">页面进入率</div>
+                <div class="layui-card-body">
+                    <div class="layui-row layui-col-space5">
+                        <div class="layui-col-xs9 layui-col-md9 top-panel-number">
+                            3056
+                        </div>
+                        <div class="layui-col-xs3 layui-col-md3 top-panel-tips">
+                            比昨天 <a style="color: #1aa094">▲853</a><br>
+                            比七日 <a style="color: #bd3004">▼482</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="layui-col-xs12 layui-col-md3">
+
+            <div class="layui-card top-panel">
+                <div class="layui-card-header">总奖学金名额</div>
+                <div class="layui-card-body">
+                    <div class="layui-row layui-col-space5">
+                        <div class="layui-col-xs9 layui-col-md9 top-panel-number">
+                            2514
+                        </div>
+                        <div class="layui-col-xs3 layui-col-md3 top-panel-tips">
+                            比去年 <a style="color: #1aa094">▲137</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+       <div class="layui-col-xs12 layui-col-md3">
+       
+           <div class="layui-card top-panel">
+               <div class="layui-card-header">校级奖学金数</div>
+               <div class="layui-card-body">
+                   <div class="layui-row layui-col-space5">
+                       <div class="layui-col-xs9 layui-col-md9 top-panel-number">
+                           1949
+                       </div>
+                       <div class="layui-col-xs3 layui-col-md3 top-panel-tips">
+                           比去年 <a style="color: #1aa094">▲94</a>
+                       </div>
+                   </div>
+               </div>
+           </div>
+       
+       </div>
+        <div class="layui-col-xs12 layui-col-md3">
+
+            <div class="layui-card top-panel">
+                <div class="layui-card-header">国家奖学金数</div>
+                <div class="layui-card-body">
+                    <div class="layui-row layui-col-space5">
+                        <div class="layui-col-xs9 layui-col-md9 top-panel-number">
+                           57
+                        </div>
+                        <div class="layui-col-xs3 layui-col-md3 top-panel-tips">
+                            比去年 <a style="color: #1aa094">▲3</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-xs12 layui-col-md9">
+            <div id="echarts-records" style="background-color:#ffffff;min-height:400px;padding: 10px"></div>
+        </div>
+        <div class="layui-col-xs12 layui-col-md3">
+            <div id="echarts-pies" style="background-color:#ffffff;min-height:400px;padding: 10px"></div>
+        </div>
+    </div>
+
+
+    <div class="layui-row layui-col-space15">
+        <div class="layui-col-xs12 layui-col-md6">
+            <div id="echarts-dataset" style="background-color:#ffffff;min-height:300px;padding: 10px"></div>
+        </div>
+        <div class="layui-col-xs12 layui-col-md6">
+            <div id="echarts-map" style="background-color:#ffffff;min-height:300px;padding: 10px"></div>
+        </div>
+    </div>
+
+
+</div>
+<!--</div>-->
+<script src="../lib/layui-v2.6.3/layui.js" charset="utf-8"></script>
+<script src="../js/lay-config.js?v=1.0.4" charset="utf-8"></script>
+<script>
+    layui.use(['layer', 'echarts'], function () {
+        var $ = layui.jquery,
+            layer = layui.layer,
+            echarts = layui.echarts;
+
+        /**
+         * 报表功能
+         */
+        var echartsRecords = echarts.init(document.getElementById('echarts-records'), 'walden');
+
+        var optionRecords = {
+            title: {
+                text: '各专业奖学金名额变化趋势'
+            },
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross',
+                    label: {
+                        backgroundColor: '#6a7985'
+                    }
+                }
+            },
+            legend: {
+                data: ['计算机科学与技术', '电气工程及其自动化', '土木工程', '软件工程', '电子信息工程','市场营销']
+            },
+            toolbox: {
+                feature: {
+                    saveAsImage: {}
+                }
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: [
+                {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: ['2019', '2020', '2021', '2022', '2023', '2024', '2025']
+                }
+            ],
+            yAxis: [
+                {
+                    type: 'value',
+					  min: 50,    // 最小值设为 50
+					            max: 600,   // 最大值设为 200
+					            interval: 30 // 刻度间隔设为 30
+                }
+            ],
+            series: [
+                {
+                    name: '计算机科学与技术',
+                    type: 'line',
+                    stack: '总量',
+                    areaStyle: {},
+                    data: [110, 124, 122, 134, 146, 157, 180]
+                },
+                {
+                    name: '电气工程及其自动化',
+                    type: 'line',
+                    areaStyle: {},
+                    data: [101, 112, 121, 124, 128, 135, 147]
+                },
+                {
+                    name: '土木工程',
+                    type: 'line',
+                    stack: '总量',
+                    areaStyle: {},
+                    data: [110, 92, 89, 80, 82, 72, 75]
+                },
+                {
+                    name: '软件工程',
+                    type: 'line',
+                    stack: '总量',
+                    areaStyle: {},
+                    data: [106, 108, 124, 116, 128, 135, 139]
+                },
+                {
+                    name: '电子信息工程',
+                    type: 'line',
+                    stack: '总量',
+                    areaStyle: {},
+                    data: [115, 124, 134, 128, 135, 140, 134]
+                },
+				{
+				    name: '市场营销',
+				    type: 'line',
+				    stack: '总量',
+				    areaStyle: {},
+				    data: [90, 70, 84, 78, 72, 68, 64]
+				}
+            ]
+        };
+        echartsRecords.setOption(optionRecords);
+
+
+        /**
+         * 玫瑰图表
+         */
+        var echartsPies = echarts.init(document.getElementById('echarts-pies'), 'walden');
+        var optionPies = {
+            title: {
+                text: '不同奖学金类型占比',
+                left: 'center'
+            },
+            tooltip: {
+                trigger: 'item',
+                formatter: '{a} <br/>{b} : {c} ({d}%)'
+            },
+            legend: {
+                orient: 'vertical',
+                left: 'left',
+                data: ['国家奖学金', '国家励志奖学金', '校级一等奖学金', '校级二等奖学金', '校级三等奖学金']
+            },
+            series: [
+                {
+                    name: '访问来源',
+                    type: 'pie',
+                    radius: '55%',
+                    center: ['50%', '60%'],
+                    roseType: 'radius',
+                    data: [
+                        {value: 105, name: '国家奖学金'},
+                        {value: 120, name: '国家励志奖学金'},
+                        {value: 234, name: '校级一等奖学金'},
+                        {value: 355, name: '校级二等奖学金'},
+                        {value: 568, name: '校级三等奖学金'}
+                    ],
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }
+            ]
+        };
+        echartsPies.setOption(optionPies);
+
+
+        /**
+         * 柱状图
+         */
+        var echartsDataset = echarts.init(document.getElementById('echarts-dataset'), 'walden');
+
+        var optionDataset = {
+            legend: {},
+            tooltip: {},
+            dataset: {
+                dimensions: ['product', '2022','2023', '2024', '2025'],
+                source: [
+                    {product: '环境与安全工程学院','2022':185 ,'2023': 170, '2024':154, '2025': 116},
+                    {product: '化学与化工学院',  '2022':170 ,'2023': 166, '2024': 162, '2025': 157},
+                    {product: '机械电子工程学院','2022':168 , '2023': 175, '2024': 187, '2025': 198},
+                    {product: '计算机科学与技术学院','2022':164 , '2023': 172, '2024': 195, '2025': 217}
+                ]
+            },
+            xAxis: {type: 'category'},
+            yAxis: {},
+            // Declare several bar series, each will be mapped
+            // to a column of dataset.source by default.
+            series: [
+                {type: 'bar'},
+                {type: 'bar'},
+                {type: 'bar'}
+            ]
+        };
+
+        echartsDataset.setOption(optionDataset);
+
+
+        /**
+         * 中国地图
+         */
+        var echartsMap = echarts.init(document.getElementById('echarts-map'), 'walden');
+
+
+        var optionMap = {
+            legend: {},
+            tooltip: {
+                trigger: 'axis',
+                showContent: false
+            },
+            dataset: {
+                source: [
+                    ['product', '2020', '2021', '2022', '2023', '2024', '2025'],
+                    ['机器人工程', 41.1, 30.4, 65.1, 53.3, 83.8, 98.7],
+                    ['土木工程', 86.5, 92.1, 85.7, 83.1, 73.4, 55.1],
+                    ['机械设计制造及其自动化', 24.1, 67.2, 79.5, 86.4, 65.2, 82.5],
+                    ['市场营销', 55.2, 67.1, 69.2, 72.4, 53.9, 39.1]
+                ]
+            },
+            xAxis: {type: 'category'},
+            yAxis: {gridIndex: 0},
+            grid: {top: '55%'},
+            series: [
+                {type: 'line', smooth: true, seriesLayoutBy: 'row'},
+                {type: 'line', smooth: true, seriesLayoutBy: 'row'},
+                {type: 'line', smooth: true, seriesLayoutBy: 'row'},
+                {type: 'line', smooth: true, seriesLayoutBy: 'row'},
+                {
+                    type: 'pie',
+                    id: 'pie',
+                    radius: '30%',
+                    center: ['50%', '25%'],
+                    label: {
+                        formatter: '{b}: {@2012} ({d}%)'
+                    },
+                    encode: {
+                        itemName: 'product',
+                        value: '2012',
+                        tooltip: '2012'
+                    }
+                }
+            ]
+        };
+
+        echartsMap.setOption(optionMap);
+
+
+        // echarts 窗口缩放自适应
+        window.onresize = function () {
+            echartsRecords.resize();
+        }
+
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+{
+  "homeInfo": {
+    "title": "首页",
+    "href": "page/首页.html"
+  },
+  "logoInfo": {
+	"title": "scholarship",
+    "image":"images/JHUST.jpg",
+    "href": "images/JHUST.jpg"
+  },
+  "menuInfo": [
+    {
+      "title": "常规管理",
+      "icon": "fa fa-address-book",
+      "href": "",
+      "target": "_self",
+      "child": [
+        {
+          "title": "首页",
+          "href": "page/首页.html",
+          "icon": "fa fa-home",
+          "target": "_self"
+        },
+        {
+          "title": "学生信息",
+          "href": "",
+          "icon": "fa fa-group",
+          "target": "_self",
+          "child": [
+          {
+            "title": "添加学生",
+            "href": "增加学生.html",
+            "icon": "fa fa-plus-square-o",
+            "target": "_self"
+          }, {
+            "title": "查询学生",
+            "href": "page/查询信息.html",
+            "icon": "fa fa-search",
+            "target": "_self"
+          },
+		  {
+		    "title": "修改信息",
+		    "href": "修改信息.html",
+		    "icon": "fa fa-search",
+		    "target": "_self"
+		  },
+		  {
+		    "title": "删除信息",
+		    "href": "删除信息.html",
+		    "icon": "fa fa-search",
+		    "target": "_self"
+		  }
+        ]
+        },
+        {
+          "title": "申请门户",
+          "href": "",
+          "icon": "fa fa-institution",
+          "target": "_self",
+          "child": [
+            {
+              "title": "学生申请",
+              "href": "page/学生申请.html",
+              "icon": "fa fa-plus-square-o",
+              "target": "_self"
+            }, {
+              "title": "进度查询",
+              "href": "page/申请进度.html",
+              "icon": "fa fa-plus-circle",
+              "target": "_self"
+            }
+          ]
+        },
+        {
+          "title": "多级审核",
+          "href": "",
+          "icon": "fa fa-male",
+          "target": "_self",
+          "child": [
+            {
+              "title": "院级初审",
+              "href": "院级初审.html",
+              "icon": "fa fa-plus-circle",
+              "target": "_self"
+            }, {
+              "title": "校级复审",
+              "href": "校级复审.html",
+              "icon": "fa fa-search-plus",
+              "target": "_self"
+            }
+          ]
+        },
+        {
+          "title": "公示异议处理",
+          "href": "",
+          "icon": "fa fa-trophy",
+          "target": "_self",
+          "child": [
+            {
+              "title": "名单公示",
+              "href": "page/名单公示.html",
+              "icon": "fa fa-plus-square-o",
+              "target": "_self"
+            }, {
+              "title": "异议处理",
+              "href": "page/异议处理.html",
+              "icon": "fa fa-search",
+              "target": "_self"
+            }
+          ]
+        },
+        {
+          "title": "统计报表",
+          "href": "",
+          "icon": "fa fa-paw",
+          "target": "_self",
+          "child": [
+            {
+              "title": "成绩核算",
+              "href": "page/成绩核算.html",
+              "icon": "fa fa-plus-circle",
+              "target": "_self"
+            }, {
+              "title": "数据统计",
+              "href": "page/数据统计.html",
+              "icon": "fa fa-search-plus",
+              "target": "_self"
+            }
+          ]
+        },
+        {
+          "title": "系统管理",
+          "href": "",
+          "icon": "fa fa-eye",
+          "target": "_self",
+          "child": [
+            {
+              "title": "用户权限",
+              "href": "用户权限.html",
+              "icon": "fa fa-plus-square-o",
+              "target": "_self"
+            }, {
+              "title": "密码修改",
+              "href": "page/密码修改.html",
+              "icon": "fa fa-search",
+              "target": "_self"
+            }
+          ]  
+        },
+		{
+		  "title": "发放记录",
+		  "href": "",
+		  "icon": "fa fa-eye",
+		  "target": "_self",
+		  "child": [
+		    {
+		      "title": "历年名单",
+		      "href": "历年名单.html",
+		      "icon": "fa fa-plus-square-o",
+		      "target": "_self"
+		    }, {
+		      "title": "查询记录",
+		      "href": "./学生信息.html",
+		      "icon": "fa fa-search",
+		      "target": "_self"
+		    }
+		  ]  
+		}
+      ]
+    }
+  ]
+}

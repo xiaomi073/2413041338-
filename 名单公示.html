@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奖学金名单公示 - 学生管理系统</title>
+    <!-- 引入Layui样式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui/dist/css/layui.css">
+    <!-- 引入Font Awesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <style>
+        body {
+            background-color: #f5f7fa;
+            font-family: "Helvetica Neue", Helvetica, PingFang SC, sans-serif;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            padding: 20px 30px;
+            margin-bottom: 20px;
+        }
+        .header-title {
+            font-size: 24px;
+            color: #16baaa;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        .header-title i {
+            margin-right: 10px;
+        }
+        .announcement-info {
+            background-color: #e6f7f0;
+            border-left: 4px solid #16baaa;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .announcement-info p {
+            margin: 5px 0;
+        }
+        .announcement-info strong {
+            color: #0a8572;
+        }
+        .content-card {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            font-size: 18px;
+            font-weight: 500;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-body {
+            padding: 20px;
+        }
+        .scholarship-tabs {
+            margin-bottom: 20px;
+        }
+        .scholarship-table {
+            width: 100%;
+        }
+        .filter-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .search-group {
+            display: flex;
+            align-items: center;
+        }
+        .layui-form-select {
+            margin-right: 10px;
+        }
+        .objection-form .layui-form-item {
+            margin-bottom: 15px;
+        }
+        .objection-form .layui-form-label {
+            width: 120px;
+        }
+        .objection-form .layui-input-block {
+            margin-left: 150px;
+        }
+        .required-mark {
+            color: #ff4d4f;
+        }
+        .status-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-approved {
+            background-color: #e6f7f0;
+            color: #0a8572;
+        }
+        .tab-content {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @media screen and (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            .header, .card-body {
+                padding: 15px;
+            }
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-group {
+                flex-wrap: wrap;
+            }
+            .objection-form .layui-form-label {
+                width: 90px;
+            }
+            .objection-form .layui-input-block {
+                margin-left: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面头部 -->
+        <div class="header">
+            <div class="header-title">
+                <i class="fa fa-trophy" aria-hidden="true"></i>
+                2024-2025学年奖学金名单公示
+            </div>
+            <div class="announcement-info">
+                <p><strong>公示时间：</strong>2025年9月15日 - 2025年9月21日（共7天）</p>
+                <p><strong>异议受理时间：</strong>公示期内工作日 9:00-11:30，14:30-17:00</p>
+                <p><strong>联系电话：</strong>010-12345678 | <strong>电子邮箱：</strong>scholarship@school.edu.cn</p>
+                <p><strong>说明：</strong>如对公示名单有异议，请在公示期内通过异议处理表单提交，逾期将不再受理。异议材料需真实有效，并署真实姓名及联系方式。</p>
+            </div>
+        </div>
+
+        <!-- 奖学金名单公示 -->
+        <div class="content-card">
+            <div class="card-header">
+                <span>奖学金公示名单</span>
+                <div>
+                    <button class="layui-btn layui-btn-primary" id="exportBtn">
+                        <i class="fa fa-download" aria-hidden="true"></i> 导出名单
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- 奖学金类型标签页 -->
+                <div class="scholarship-tabs">
+                    <div class="layui-tab" lay-filter="scholarshipTab">
+                        <ul class="layui-tab-title">
+                            <li class="layui-this" lay-id="national">国家奖学金</li>
+                            <li lay-id="provincial">国家励志奖学金奖学金</li>
+                            <li lay-id="school">校级奖学金</li>
+                        </ul>
+                        <div class="layui-tab-content">
+                            <!-- 国家奖学金 -->
+                            <div class="layui-tab-item layui-show tab-content">
+                                <div class="filter-bar">
+                                    <div class="search-group">
+                                        <select name="college" lay-verify="required" class="layui-form-select">
+                                            <option value="0">请选择学院</option>
+                                            <option value="1">计算机科学与技术学院</option>
+                                            <option value="2">马克思主义学院</option>
+                                            <option value="3">化学与化工学院</option>
+                                            <option value="4">软件学院</option>
+											<option value="5">机械电子工程学院</option>
+											<option value="6">环境与安全工程学院</option>
+											<option value="7">电气工程及其自动化学院</option>
+											<option value="8">理学院</option>
+                                        </select>
+                                        <select name="grade" lay-verify="required" class="layui-form-select">
+                                            <option value="0">请选择年级</option>
+                                            <option value="1">大一</option>
+                                            <option value="2">大二</option>
+                                            <option value="3">大三</option>
+                                            <option value="4">大四</option>
+                                        </select>
+										<select name="college" lay-verify="required" class="layui-form-select">
+										<option value="0" >请选择专业</option>
+										<option value="1" >计算机科学与技术</option>
+										<option value="2">软件工程</option>
+										<option value="3">土木工程</option>
+										<option value="4">机器人工程</option>
+										<option value="5">应用物理学</option>
+										<option value="6">电气工程及其自动化</option>
+										<option value="7">机械设计制造及其自动化</option>
+										<option value="8">机械电子工程</option>
+										<option value="9">应用化学</option>
+										<option value="10">化学工程与工艺</option>
+										<option value="11">人工智能</option>
+										<option value="12">应用数学</option>
+										<option value="13">能源与动力工程</option>
+										</select>
+                                        <div class="layui-input-inline">
+                                            <input type="text" name="search" placeholder="搜索姓名/学号" autocomplete="off" class="layui-input">
+                                        </div>
+                                        <button class="layui-btn" id="searchBtn">
+                                            <i class="fa fa-search" aria-hidden="true"></i> 搜索
+                                        </button>
+                                    </div>
+                                    <div>
+                                        <span class="layui-badge">共10人</span>
+                                    </div>
+                                </div>
+                                <table class="layui-table scholarship-table" lay-size="sm">
+                                    <thead>
+                                        <tr>
+                                            <th>序号</th>
+                                            <th>学号</th>
+                                            <th>姓名</th>
+                                            <th>学院</th>
+                                            <th>专业</th>
+                                            <th>年级</th>
+                                            <th>平均绩点</th>
+                                            <th>获奖等级</th>
+                                            <th>状态</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>1</td>
+                                            <td>100025</td>
+                                            <td>张三</td>
+                                            <td>计算机科学与技术学院</td>
+                                            <td>计算机科学与技术</td>
+                                            <td>大三</td>
+                                            <td>4.05</td>
+                                            <td>国家奖学金</td>
+                                            <td><span class="status-tag status-approved">已通过</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>2</td>
+                                            <td>100034</td>
+                                            <td>李四</td>
+                                            <td>理学院</td>
+                                            <td>应用数学</td>
+                                            <td>大三</td>
+                                            <td>4.02</td>
+                                            <td>国家奖学金</td>
+                                            <td><span class="status-tag status-approved">已通过</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>3</td>
+                                            <td>100021</td>
+                                            <td>王五</td>
+                                            <td>理学院</td>
+                                            <td>应用物理学</td>
+                                            <td>大四</td>
+                                            <td>4.00</td>
+                                            <td>国家奖学金</td>
+                                            <td><span class="status-tag status-approved">已通过</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>4</td>
+                                            <td>100012</td>
+                                            <td>赵六</td>
+                                            <td>化学与化工学院</td>
+                                            <td>化学工程与工艺</td>
+                                            <td>大三</td>
+                                            <td>4.03</td>
+                                            <td>国家奖学金</td>
+                                            <td><span class="status-tag status-approved">已通过</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>5</td>
+                                            <td>100038</td>
+                                            <td>钱七</td>
+                                            <td>软件学院</td>
+                                            <td>软件工程</td>
+                                            <td>大二</td>
+                                            <td>4.10</td>
+                                            <td>国家奖学金</td>
+                                            <td><span class="status-tag status-approved">已通过</span></td>
+                                        </tr>
+										<tr>
+										    <td>6</td>
+										    <td>100010</td>
+										    <td>乔崎</td>
+										    <td>能源与动力工程学院</td>
+										    <td>能源与动力工程</td>
+										    <td>大二</td>
+										    <td>4.01</td>
+										    <td>国家奖学金</td>
+										    <td><span class="status-tag status-approved">已通过</span></td>
+										</tr>
+								        <tr>
+		                                <td>7</td>
+					                    <td>100023</td>
+						                <td>王倩</td>
+								        <td>环境与安全工程学院</td>
+						                <td>土木工程</td>
+	                                    <td>大二</td>
+							            <td>4.02</td>
+		                                <td>国家奖学金</td>
+	                                    <td><span class="status-tag status-approved">已通过</span></td>
+			                            </tr>	
+				
+                                    </tbody>
+                                </table>
+                                <!-- 分页 -->
+                                <div class="layui-box layui-laypage layui-laypage-default" id="pagination">
+                                    <a href="javascript:;" class="layui-laypage-prev layui-disabled">上一页</a>
+                                    <span class="layui-laypage-curr"><em class="layui-laypage-em"></em><em>1</em></span>
+                                    <a href="javascript:;">2</a>
+                                    <a href="javascript:;">3</a>
+                                    <a href="javascript:;" class="layui-laypage-next">下一页</a>
+                                    <span class="layui-laypage-count">共 3 页</span>
+                                </div>
+                            </div>
+                            
+                            <!-- 校级奖学金 -->
+                            <div class="layui-tab-item tab-content">
+                                <!-- 内容结构与国家奖学金类似，实际应用中通过JS动态加载 -->
+                                <div class="filter-bar">
+                                    <div class="search-group">
+                                        <select name="college" lay-verify="required" class="layui-form-select">
+                                    <option value="0">所有学院</option>
+                                    <option value="1">计算机科学与技术学院</option>
+                                    <option value="2">马克思主义学院</option>
+                                    <option value="3">化学与化工学院</option>
+                                    <option value="4">软件学院</option>
+                    				<option value="5">机械电子工程学院</option>
+									<option value="6">环境与安全工程学院</option>
+									<option value="7">电气工程及其自动化学院</option>
+									<option value="8">理学院</option>
+                                        </select>
+                                        <select name="grade" lay-verify="required" class="layui-form-select">
+                                <option value="">所有年级</option>
+                                <option value="1">大一</option>
+                                <option value="2">大二</option>
+                                <option value="3">大三</option>
+                                <option value="4">大四</option>
+                                        </select>
+                                        <div class="layui-input-inline">
+                                            <input type="text" name="search" placeholder="搜索姓名/学号" autocomplete="off" class="layui-input">
+                                        </div>
+                                        <button class="layui-btn" id="searchBtn2">
+                                            <i class="fa fa-search" aria-hidden="true"></i> 搜索
+                                        </button>
+                                    </div>
+                                    <div>
+                                        <span class="layui-badge">共35人</span>
+                                    </div>
+                                </div>
+                                <table class="layui-table scholarship-table" lay-size="sm">
+                                    <thead>
+                                        <tr>
+                                            <th>序号</th>
+                                            <th>学号</th>
+                                            <th>姓名</th>
+                                            <th>学院</th>
+                                            <th>专业</th>
+                                            <th>年级</th>
+                                            <th>平均绩点</th>
+                                            <th>获奖等级</th>
+                                            <th>状态</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- 省级奖学金数据 -->
+                                        <tr>
+                                            <td>1</td>
+                                            <td>100005</td>
+                                            <td>张桥</td>
+                                            <td>计算机科学与技术学院</td>
+                                            <td>人工智能</td>
+                                            <td>大三</td>
+                                            <td>3.92</td>
+                                            <td>国家励志奖学金</td>
+                                            <td><span class="status-tag status-approved">已通过</span></td>
+                                        </tr>
+										<tr>
+										    <td>2</td>
+										    <td>100030</td>
+										    <td>李凯</td>
+										    <td>电气工程及其自动化学院</td>
+										    <td>电气工程及其自动化</td>
+										    <td>大三</td>
+										    <td>3.94</td>
+										    <td>国家励志奖学金</td>
+										    <td><span class="status-tag status-approved">已通过</span></td>
+										</tr>
+										<tr>
+										    <td>3</td>
+										    <td>100017</td>
+										    <td>安昕</td>
+										    <td>软件学院</td>
+										    <td>软件工程</td>
+										    <td>大二</td>
+										    <td>3.88</td>
+										    <td>国家励志奖学金</td>
+										    <td><span class="status-tag status-approved">已通过</span></td>
+										</tr>
+										<tr>
+										    <td>4</td>
+										    <td>100029</td>
+										    <td>徐璐</td>
+										    <td>计算机科学与技术学院</td>
+										    <td>计算机科学与技术</td>
+										    <td>大一</td>
+										    <td>3.91</td>
+										    <td>国家励志奖学金</td>
+										    <td><span class="status-tag status-approved">已通过</span></td>
+										</tr>
+										<tr>
+										    <td>5</td>
+										    <td>100012</td>
+										    <td>赵六</td>
+										    <td>化学与化工学院</td>
+										    <td>化学工程与工艺</td>
+										    <td>大三</td>
+										    <td>4.03</td>
+										    <td>国家励志奖学金</td>
+										    <td><span class="status-tag status-approved">已通过</span></td>
+										</tr>
+										<tr>
+										    <td>6</td>
+										    <td>100014</td>
+										    <td>李昱</td>
+										    <td>理学院</td>
+										    <td>应用数学</td>
+										    <td>大二</td>
+										    <td>3.86</td>
+										    <td>国家励志奖学金</td>
+										    <td><span class="status-tag status-approved">已通过</span></td>
+										</tr>
+                                        <!-- 更多数据... -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!-- 校级奖学金内容结构类似，略去 -->
+                            <div class="layui-tab-item tab-content">
+                                <p style="text-align: center; padding: 30px; color: #666;">请使用上方筛选条件查看校级奖学金名单</p>
+                            </div>
+                            <div class="layui-tab-item tab-content">
+                                <p style="text-align: center; padding: 30px; color: #666;">请使用上方筛选条件查看企业奖学金名单</p>
+                            </div>
+                        </div>
+                    </div>
+					<!-- 引入Layui JS -->
+					<script src="https://cdn.jsdelivr.net/npm/layui/dist/layui.js"></script>
+					<script>
+					    layui.use(['form', 'layer', 'upload', 'element'], function() {
+					        var form = layui.form;
+					        var layer = layui.layer;
+					        var upload = layui.upload;
+					        var element = layui.element;
+					        
+					        // 标签页切换
+					        element.on('tab(scholarshipTab)', function(data){
+					            console.log('切换到: ' + this.innerHTML);
+					            // 实际应用中可以在这里加载对应的数据
+					        });
+					        
+					        // 搜索功能
+					        document.getElementById('searchBtn').addEventListener('click', function() {
+					            // 模拟搜索操作
+					            layer.msg('搜索功能已触发', {icon: 1});
+					        });
+					        
+					        // 导出功能
+					        document.getElementById('exportBtn').addEventListener('click', function() {
+					            layer.confirm('确定要导出当前奖学金名单吗？', {
+					                title: '导出确认',
+					                icon: 3,
+					                btn: ['确认', '取消']
+					            }, function(index) {
+					                layer.close(index);
+					                // 模拟导出操作
+					                var loading = layer.load(2, {
+					                    shade: 0.3
+					                });
+					                setTimeout(function() {
+					                    layer.close(loading);
+					                    layer.msg('名单导出成功', {icon: 1});
+					                }, 1500);
+					            });
+					        });
+					        
+					        // 验证码刷新
+					        document.getElementById('verifyCodeImg').addEventListener('click', function() {
+					            // 随机数防止缓存
+					            this.src = 'https://picsum.photos/100/38?random=' + Math.random();
+					        });
+					        
+					        // 文件上传
+					        var uploadInst = upload.render({
+					            elem: '#uploadBtn',
+					            url: '/upload/', // 实际上传接口
+					            accept: 'file',
+					            exts: 'jpg|jpeg|png|pdf|doc|docx',
+					            size: 5120, // 5MB
+					            multiple: true,
+					            auto: false, // 选择文件后不自动上传
+					            bindAction: '#submitObjection', // 绑定到提交按钮
+					            choose: function(obj) {
+					                // 预览选择的文件
+					                obj.preview(function(index, file, result) {
+					                    var fileSize = (file.size / 1024).toFixed(1) + 'KB';
+					                    var fileItem = document.createElement('div');
+					                    fileItem.className = 'layui-upload-file';
+					                    fileItem.innerHTML = `
+					                        <i class="fa fa-file-o" aria-hidden="true"></i>
+					                        <span class="layui-upload-name">${file.name}</span>
+					                        <span class="layui-upload-size">${fileSize}</span>
+					                        <button type="button" class="layui-btn layui-btn-danger layui-btn-xs delete-file" data-index="${index}">
+					                            <i class="fa fa-times" aria-hidden="true"></i>
+					                        </button>
+					                    `;
+					                    document.getElementById('uploadList').appendChild(fileItem);
+					                    
+					                    // 删除文件
+					                    fileItem.querySelector('.delete-file').addEventListener('click', function() {
+					                        fileItem.remove();
+					                        // 从上传队列中移除
+					                        obj.resetFile(index, '', false);
+					                    });
+					                });
+					            },
+					            done: function(res) {
+					                // 上传成功回调
+					                console.log('上传结果:', res);
+					            },
+					            error: function() {
+					                // 上传失败回调
+					                layer.msg('文件上传失败', {icon: 2});
+					            }
+					        });
+					        
+					        // 监听异议表单提交
+					        form.on('submit(submitObjection)', function(data) {
+					            // 模拟表单提交
+					            var loading = layer.load(2, {
+					                shade: 0.3
+					            });
+					            
+					            setTimeout(function() {
+					                layer.close(loading);
+					                layer.open({
+					                    title: '提交成功',
+					                    content: '您的异议已提交成功，我们将在3个工作日内进行处理并给予回复。',
+					                    icon: 1,
+					                    btn: ['确定'],
+					                    yes: function(index) {
+					                        layer.close(index);
+					                        // 重置表单
+					                        document.querySelector('form[lay-filter="objectionForm"]').reset();
+					                        // 清空文件列表
+					                        document.getElementById('uploadList').innerHTML = '';
+					                        // 刷新验证码
+					                        document.getElementById('verifyCodeImg').click();
+					                    }
+					                });
+					            }, 1500);
+					            
+					            return false; // 阻止表单跳转
+					        });
+					
+                </div>
+            </div>
+        </div>
+		</script>
+</body>
+</html>

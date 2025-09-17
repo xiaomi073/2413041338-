@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>删除学生信息</title>
+    <!-- 引入Layui样式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui/dist/css/layui.css">
+    <style>
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+            font-family: "Helvetica Neue", Helvetica, PingFang SC, sans-serif;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        .header {
+            background-color: #16baaa;
+            color: #fff;
+            padding: 16px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            border-bottom: 1px solid #eee;
+        }
+        .content {
+            padding: 30px;
+        }
+        .warning-box {
+            background-color: #fff8e1;
+            border-left: 4px solid #faad14;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+        .warning-text {
+            color: #fa8c16;
+            line-height: 1.6;
+        }
+        .student-info {
+            border: 1px solid #eee;
+            border-radius: 4px;
+            padding: 20px 0; /* 调整padding，左右设为0 */
+            margin-bottom: 30px;
+        }
+        .info-title {
+            font-size: 16px;
+            color: #333;
+            margin: 0 20px 15px 20px; /* 调整margin，左右设为20px */
+            font-weight: 500;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #eee;
+        }
+        .info-grid {
+            margin: 0 20px; /* 调整margin，左右设为20px */
+        }
+        .delete-reason {
+            margin: 0 20px 30px 20px; /* 调整margin，左右设为20px */
+        }
+        .reason-title {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            margin: 0 20px; /* 调整margin，左右设为20px */
+        }
+        .layui-btn-danger {
+            background-color: #ff4d4f;
+            border-color: #ff4d4f;
+        }
+        .layui-btn-danger:hover {
+            background-color: #f5222d;
+            border-color: #f5222d;
+        }
+        @media screen and (max-width: 768px) {
+            .content {
+                padding: 15px;
+            }
+            .student-info, .delete-reason, .btn-group, .info-title, .info-grid {
+                margin-left: 10px;
+                margin-right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">删除学生信息</div>
+        <div class="content">
+            <!-- 警告提示 -->
+            <div class="warning-box">
+                <div class="warning-text">
+                    <i class="layui-icon layui-icon-warning" style="font-size: 16px; margin-right: 5px;"></i>
+                    警告：删除学生信息为不可逆操作，删除后将无法恢复。请确认该学生的所有相关记录已处理完毕。
+                </div>
+            </div>
+            
+            <!-- 学生信息展示 -->
+            <div class="student-info">
+                <div class="info-title">学生基本信息</div>
+                <div class="info-grid">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">姓名</label>
+                        <div class="layui-input-block">
+                            <input id="username" type="text" name="username" class="layui-input" lay-verify="required|username"
+                                lay-reqtext="姓名不能为空!" placeholder="请输入姓名（3-12位字符）">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">学号</label>
+                        <div class="layui-input-block">
+                            <input id="studentId" type="text" name="studentId" class="layui-input" lay-verify="required"
+                                lay-reqtext="学号不能为空" placeholder="请输入学号">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">专业</label>
+                        <div class="layui-input-block">
+                            <input id="major" type="text" name="major" class="layui-input" lay-verify="required"
+                                lay-reqtext="专业不能为空" placeholder="请输入专业">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">班级</label>
+                        <div class="layui-input-block">
+                            <input id="className" type="text" name="className" class="layui-input" lay-verify="required"
+                                lay-reqtext="班级不能为空" placeholder="请输入班级">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">入学年份</label>
+                        <div class="layui-input-block">
+                            <input id="enrollmentYear" type="text" name="enrollmentYear" class="layui-input" lay-verify="required"
+                                lay-reqtext="入学年份不能为空" placeholder="请输入入学年份">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">电话</label>
+                        <div class="layui-input-block">
+                            <input id="phone" type="text" name="phone" class="layui-input" lay-verify="required"
+                                lay-reqtext="电话不能为空" placeholder="请输入电话">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 删除理由 -->
+            <div class="delete-reason">
+                <div class="reason-title required">删除原因 <span style="color:#ff5722; font-size:14px;">（必填）</span></div>
+                <form class="layui-form" lay-filter="deleteForm">
+                    <div class="layui-form-item">
+                        <div class="layui-input-block">
+                            <textarea name="deleteReason" class="layui-textarea" placeholder="请说明删除该学生信息的原因（如毕业、退学等）" lay-verify="required" style="min-height:120px;"></textarea>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <div class="layui-input-block">
+                            <input type="checkbox" name="confirmDelete" lay-skin="primary" title="我已确认该学生信息可以删除(此操作不可逆)" lay-verify="required">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 操作按钮 -->
+            <div class="btn-group">
+                <button class="layui-btn layui-btn-primary" onclick="history.back()">取消</button>
+                <button class="layui-btn layui-btn-danger" lay-submit lay-filter="confirmDelete">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入Layui JS -->
+    <script src="https://cdn.jsdelivr.net/npm/layui/dist/layui.js"></script>
+    <script>
+        layui.use(['form', 'layer'], function() {
+            var form = layui.form;
+            var layer = layui.layer;
+            
+            // 自定义验证规则，验证姓名长度
+            form.verify({
+                username: function(value) {
+                    if (value.length < 3 || value.length > 12) {
+                        return '姓名长度应在3-12位字符之间';
+                    }
+                }
+            });
+            
+            // 监听确认删除按钮
+            form.on('submit(confirmDelete)', function(data) {
+                // 模拟删除操作
+                layer.confirm('确定要删除该学生的所有信息吗？此操作不可恢复！', {
+                    title: '删除确认',
+                    icon: 3,
+                    btn: ['确认删除', '取消']
+                }, function(index) {
+                    // 这里添加实际删除的AJAX请求
+                    // 示例：
+                    setTimeout(function() {
+                        layer.close(index);
+                        layer.msg('学生信息已成功删除', {
+                            icon: 1,
+                            time: 1500,
+                            end: function() {
+                                // 删除成功后跳转到学生列表页（可根据实际情况修改跳转地址）
+                                window.location.href = 'student-list.html';
+                            }
+                        });
+                    }, 800);
+                });
+                return false;
+            });
+        });
+    </script>
+</body>
+</html>

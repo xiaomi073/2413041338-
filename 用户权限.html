@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户权限管理</title>
+  <!-- 引入Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- 配置Tailwind自定义颜色和字体 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#165DFF',
+            secondary: '#36CFC9',
+            success: '#52C41A',
+            warning: '#FAAD14',
+            danger: '#FF4D4F',
+            info: '#40A9FF',
+            dark: '#1F2329',
+            light: '#F2F3F5'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  <!-- 自定义工具类 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .shadow-card {
+        box-shadow: 0 2px 14px 0 rgba(0, 0, 0, 0.06);
+      }
+      .transition-bg {
+        transition: background-color 0.2s ease-in-out;
+      }
+      .transition-transform {
+        transition: transform 0.2s ease-in-out;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-dark font-sans">
+  <div class="flex h-screen overflow-hidden">
+    <!-- 主内容区 -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <!-- 顶部导航栏 -->
+      <header class="h-16 bg-white shadow-sm flex items-center justify-between px-6">
+        <!-- 左侧：移动端菜单按钮 -->
+        <button class="md:hidden text-gray-500 hover:text-primary">
+          <i class="fa fa-bars text-xl"></i>
+        </button>
+        
+        <!-- 右侧：用户信息和操作 -->
+        <div class="flex items-center space-x-4">
+          <button class="text-gray-500 hover:text-primary relative">
+            <i class="fa fa-bell text-xl"></i>
+            <span class="absolute top-0 right-0 w-2 h-2 bg-danger rounded-full"></span>
+          </button>
+          <div class="flex items-center space-x-2">
+            <span class="hidden md:inline text-sm font-medium">张管理员</span>
+            <i class="fa fa-angle-down text-gray-500"></i>
+          </div>
+        </div>
+      </header>
+      
+      <!-- 页面内容 -->
+      <main class="flex-1 overflow-y-auto bg-gray-50 p-6">
+        <!-- 页面标题 -->
+        <div class="mb-6">
+          <h1 class="text-[clamp(1.5rem,3vw,2rem)] font-semibold text-dark">用户权限管理</h1>
+          <p class="text-gray-500 mt-1">管理系统角色和对应的操作权限</p>
+        </div>
+        
+        <!-- 角色列表 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <!-- 管理员角色 -->
+          <div class="bg-white rounded-lg shadow-card p-5 border-l-4 border-primary cursor-pointer hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-semibold text-lg">校管理员</h3>
+            </div>
+            <p class="text-gray-500 text-sm mb-4">拥有系统全部操作权限，负责系统配置和管理</p>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-400 text-sm"><i class="fa fa-users mr-1"></i> 5 位用户</span>
+              <button class="text-primary text-sm hover:text-primary/80 transition-colors">
+                <i class="fa fa-edit mr-1"></i> 编辑权限
+              </button>
+            </div>
+          </div>
+          
+          <!-- 教师角色 -->
+          <div class="bg-white rounded-lg shadow-card p-5 border-l-4 border-info cursor-pointer hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-semibold text-lg">院管理员</h3>
+              
+            </div>
+            <p class="text-gray-500 text-sm mb-4">负责审核学生申请，参与奖学金评定工作</p>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-400 text-sm"><i class="fa fa-users mr-1"></i> 32 位用户</span>
+              <button class="text-info text-sm hover:text-info/80 transition-colors">
+                <i class="fa fa-edit mr-1"></i> 编辑权限
+              </button>
+            </div>
+          </div>
+          
+          <!-- 学生角色 -->
+          <div class="bg-white rounded-lg shadow-card p-5 border-l-4 border-secondary cursor-pointer hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-semibold text-lg">学生</h3>
+              
+            </div>
+            <p class="text-gray-500 text-sm mb-4">可以查看奖学金信息并提交申请</p>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-400 text-sm"><i class="fa fa-users mr-1"></i> 全体学生</span>
+              <button class="text-secondary text-sm hover:text-secondary/80 transition-colors">
+                <i class="fa fa-edit mr-1"></i> 编辑权限
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 权限配置卡片 - 当前选中教师角色 -->
+        <div class="bg-white rounded-lg shadow-card overflow-hidden">
+          <div class="p-6 border-b border-gray-100">
+            <div class="flex flex-col md:flex-row md:items-center justify-between">
+              <div>
+                <h2 class="text-xl font-semibold">教师角色权限配置</h2>
+                <p class="text-gray-500 text-sm mt-1">配置教师可以执行的系统操作权限</p>
+              </div>
+              <div class="mt-4 md:mt-0 flex space-x-3">
+                <button class="px-4 py-2 border border-gray-300 rounded-md text-gray-600 hover:bg-gray-50 transition-bg text-sm">
+                  <i class="fa fa-refresh mr-1"></i> 重置
+                </button>
+                <button class="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition-bg text-sm">
+                  <i class="fa fa-save mr-1"></i> 保存配置
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 权限配置内容 -->
+          <div class="p-6">
+            <!-- 权限搜索 -->
+            <div class="mb-6">
+              <div class="relative">
+                <input type="text" placeholder="搜索权限..." class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all">
+                <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+              </div>
+            </div>
+            
+            <!-- 权限列表 -->
+            <div class="space-y-6">
+              <!-- 用户管理权限组 -->
+              <div class="border border-gray-200 rounded-lg overflow-hidden">
+                <div class="flex items-center justify-between p-4 bg-gray-50 cursor-pointer">
+                  <div class="flex items-center">
+                    <i class="fa fa-users text-info mr-3"></i>
+                    <h3 class="font-medium">用户管理</h3>
+                  </div>
+                  <i class="fa fa-angle-down text-gray-400 transition-transform duration-300"></i>
+                </div>
+                <div class="p-4 divide-y divide-gray-100">
+                  <div class="flex items-center justify-between py-3">
+                    <div>
+                      <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary" checked>
+                        <span class="ml-2 text-sm">查看用户列表</span>
+                      </label>
+                      <p class="text-gray-400 text-xs mt-1">允许查看系统中的用户信息列表</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between py-3">
+                    <div>
+                      <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary">
+                        <span class="ml-2 text-sm">编辑用户信息</span>
+                      </label>
+                      <p class="text-gray-400 text-xs mt-1">允许修改用户的基本信息</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between py-3">
+                    <div>
+                      <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary">
+                        <span class="ml-2 text-sm">管理用户角色</span>
+                      </label>
+                      <p class="text-gray-400 text-xs mt-1">允许为用户分配或修改角色</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- 奖学金项目权限组 -->
+              <div class="border border-gray-200 rounded-lg overflow-hidden">
+                <div class="flex items-center justify-between p-4 bg-gray-50 cursor-pointer">
+                  <div class="flex items-center">
+                    <i class="fa fa-list-alt text-primary mr-3"></i>
+                    <h3 class="font-medium">奖学金项目</h3>
+                  </div>
+                  <i class="fa fa-angle-down text-gray-400 transition-transform duration-300"></i>
+                </div>
+                <div class="p-4 divide-y divide-gray-100">
+                  <div class="flex items-center justify-between py-3">
+                    <div>
+                      <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary" checked>
+                        <span class="ml-2 text-sm">查看奖学金项目</span>
+                      </label>
+                      <p class="text-gray-400 text-xs mt-1">允许查看所有奖学金项目详情</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between py-3">
+                    <div>
+                      <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary" checked>
+                        <span class="ml-2 text-sm">创建奖学金项目</span>
+                      </label>
+                      <p class="text-gray-400 text-xs mt-1">允许创建新的奖学金项目</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between py-3">
+                    <div>
+                      <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary" checked>
+                        <span class="ml-2 text-sm">编辑奖学金项目</span>
+                      </label>
+                      <p class="text-gray-400 text-xs mt-1">允许修改现有奖学金项目信息</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between py-3">
+                    <div>
+                      <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary">
+                        <span class="ml-2 text-sm">删除奖学金项目</span>
+                      </label>
+                      <p class="text-gray-400 text-xs mt-1">允许删除已创建的奖学金项目</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- 申请管理权限组 -->
+              <div class="border border-gray-200 rounded-lg overflow-hidden">
+                <div class="flex items-center justify-between p-4 bg-gray-50 cursor-pointer">
+                  <div class="flex items-center">
+                    <i class="fa fa-file-text text-secondary mr-3"></i>
+                    <h3 class="font-medium">申请管理</h3>
+                  </div>
+                  <i class="fa fa-angle-down text-gray-400 transition-transform duration-300 rotate-180"></i>
+                </div>
+                <div class="p-4 divide-y divide-gray-100 hidden">
+                  <div class="flex items-center justify-between py-3">
+                    <div>
+                      <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary" checked>
+                        <span class="ml-2 text-sm">查看申请列表</span>
+                      </label>
+                      <p class="text-gray-400 text-xs mt-1">允许查看所有学生的奖学金申请</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between py-3">
+                    <div>
+                      <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary" checked>
+                        <span class="ml-2 text-sm">审核申请</span>
+                      </label>
+                      <p class="text-gray-400 text-xs mt-1">允许审核学生提交的奖学金申请</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between py-3">
+                    <div>
+                      <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary" checked>
+                        <span class="ml-2 text-sm">评定奖学金</span>
+                      </label>
+                      <p class="text-gray-400 text-xs mt-1">允许参与奖学金的评定工作</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- 系统设置权限组 -->
+              <div class="border border-gray-200 rounded-lg overflow-hidden">
+                <div class="flex items-center justify-between p-4 bg-gray-50 cursor-pointer">
+                  <div class="flex items-center">
+                    <i class="fa fa-cog text-gray-400 mr-3"></i>
+                    <h3 class="font-medium">系统设置</h3>
+                  </div>
+                  <i class="fa fa-angle-down text-gray-400 transition-transform duration-300"></i>
+                </div>
+                <div class="p-4 divide-y divide-gray-100">
+                  <div class="flex items-center justify-between py-3">
+                    <div>
+                      <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary">
+                        <span class="ml-2 text-sm">系统参数配置</span>
+                      </label>
+                      <p class="text-gray-400 text-xs mt-1">允许修改系统的核心参数配置</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between py-3">
+                    <div>
+                      <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary">
+                        <span class="ml-2 text-sm">角色权限管理</span>
+                      </label>
+                      <p class="text-gray-400 text-xs mt-1">允许管理系统角色和权限配置</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between py-3">
+                    <div>
+                      <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" class="form-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary" checked>
+                        <span class="ml-2 text-sm">数据备份与恢复</span>
+                      </label>
+                      <p class="text-gray-400 text-xs mt-1">允许执行系统数据的备份与恢复操作</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  
+  <!-- JavaScript -->
+  <script>
+    // 权限组展开/折叠功能
+    document.querySelectorAll('.border-gray-200.rounded-lg').forEach(group => {
+      const header = group.querySelector('.bg-gray-50');
+      const content = group.querySelector('.p-4.divide-y');
+      const icon = header.querySelector('.fa-angle-down');
+      
+      header.addEventListener('click', () => {
+        content.classList.toggle('hidden');
+        icon.classList.toggle('rotate-180');
+      });
+    });
+    
+    // 移动端侧边栏切换功能
+    const menuButton = document.querySelector('button.md\\:hidden');
+    const sidebar = document.querySelector('aside');
+    
+    menuButton.addEventListener('click', () => {
+      sidebar.classList.toggle('hidden');
+      sidebar.classList.toggle('absolute');
+      sidebar.classList.toggle('z-20');
+      sidebar.classList.toggle('h-full');
+    });
+  </script>
+</body>
+</html>

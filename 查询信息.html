@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>获奖学生信息查询 - 校园管理平台</title>
+    <!-- 引入Layui样式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui/dist/css/layui.css">
+    <!-- 引入Font Awesome图标库 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <style>
+        /* 基础样式优化 */
+        body {
+            background-color: #f2f4f7;
+            font-family: "Microsoft YaHei", "Helvetica Neue", Helvetica, sans-serif;
+            padding: 15px;
+        }
+        /* 页面标题区样式 */
+        .query-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .header-title {
+            font-size: 20px;
+            color: #2d3748;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        .header-title i {
+            color: #ffb142;
+            margin-right: 10px;
+            font-size: 22px;
+        }
+        /* 筛选卡片样式 */
+        .filter-card {
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        /* 表格容器样式 */
+        .table-container {
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+            padding: 15px;
+        }
+        /* 奖项标签样式 */
+        .award-label {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+        .label-national {
+            background-color: #e6f7ff;
+            color: #1890ff;
+        }
+        .label-encourage {
+            background-color: #f6ffed;
+            color: #52c41a;
+        }
+        .label-provincial {
+            background-color: #fffbe6;
+            color: #faad14;
+        }
+        .label-school {
+            background-color: #fff1f0;
+            color: #f5222d;
+        }
+        /* 响应式调整 */
+        @media screen and (max-width: 768px) {
+            .query-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .layui-form-item .layui-inline {
+                display: block;
+                margin-bottom: 10px;
+            }
+            .layui-form-item .layui-inline .layui-input-inline {
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layui-container">
+        <!-- 页面标题与导出按钮 -->
+        <div class="query-header">
+            <div class="header-title">
+                <i class="fa fa-certificate" aria-hidden="true"></i>
+                获奖学生信息查询
+            </div>
+            <button class="layui-btn layui-btn-normal" id="exportAllBtn">
+                <i class="fa fa-download" aria-hidden="true"></i> 导出全部数据
+            </button>
+        </div>
+
+        <!-- 筛选条件区域 -->
+        <div class="filter-card">
+            <form class="layui-form" lay-filter="awardFilterForm">
+                <div class="layui-form-item">
+                    <!-- 学生姓名筛选 -->
+                    <div class="layui-inline">
+                        <label class="layui-form-label">学生姓名</label>
+                        <div class="layui-input-inline" style="width: 150px;">
+                            <input type="text" name="stuName" placeholder="请输入姓名" class="layui-input">
+                        </div>
+                    </div>
+                    <!-- 学号筛选 -->
+                    <div class="layui-inline">
+                        <label class="layui-form-label">学号</label>
+                        <div class="layui-input-inline" style="width: 160px;">
+                            <input type="text" name="stuId" placeholder="请输入学号" class="layui-input">
+                        </div>
+                    </div>
+                    <!-- 院系筛选 -->
+                    <div class="layui-inline">
+                        <label class="layui-form-label">所属院系</label>
+                        <div class="layui-input-inline" style="width: 180px;">
+                            <select name="college" lay-verify="">
+                                <option value="">请选择院系</option>
+                                <option value="计算机科学与技术学院">计算机科学与技术学院</option>
+                                <option value="电子信息工程学院">电子信息工程学院</option>
+                                <option value="机械电子工程学院">机械电子工程学院</option>
+                                <option value="化学与化工学院">化学与化工学院</option>
+                                <option value="能源与动力工程学院">能源与动力工程学院</option>
+                                <option value="软件学院">软件学院</option>
+                                <option value="环境与安全工程学院">环境与安全工程学院</option>
+                                <option value="马克思主义学院">马克思主义学院</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <!-- 奖项等级筛选 -->
+                    <div class="layui-inline">
+                        <label class="layui-form-label">奖项等级</label>
+                        <div class="layui-input-inline" style="width: 160px;">
+                            <select name="awardLevel" lay-verify="">
+                                <option value="">请选择奖项</option>
+                                <option value="国家奖学金">国家奖学金</option>
+                                <option value="国家励志奖学金">国家励志奖学金</option>
+                                <option value="校级一等奖学金">校级一等奖学金</option>
+                                <option value="校级二等奖学金">校级二等奖学金</option>
+                                <option value="校级三等奖学金">校级三等奖学金</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- 获奖学年筛选 -->
+                    <div class="layui-inline">
+                        <label class="layui-form-label">获奖学年</label>
+                        <div class="layui-input-inline" style="width: 160px;">
+                            <input type="text" id="awardYear" name="awardYear" placeholder="选择学年" class="layui-input">
+                        </div>
+                    </div>
+                    <!-- 专业筛选 -->
+                    <div class="layui-inline">
+                        <label class="layui-form-label">专业</label>
+                        <div class="layui-input-inline" style="width: 160px;">
+                            <select name="major" lay-verify="">
+                                <option value="">请选择专业</option>
+                                <option value="计算机科学与技术">计算机科学与技术</option>
+                                <option value="软件工程">软件工程</option>
+                                <option value="电气工程及其自动化">电气工程及其自动化</option>
+                                <option value="机械设计制造及其自动化">机械设计制造及其自动化</option>
+                                <option value="应用化学">应用化学</option>
+                                <option value="环境工程">环境工程</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- 筛选与重置按钮 -->
+                    <div class="layui-inline">
+                        <button class="layui-btn layui-btn-normal" lay-submit lay-filter="doFilter">
+                            <i class="fa fa-search" aria-hidden="true"></i> 筛选
+                        </button>
+                        <button type="reset" class="layui-btn layui-btn-primary" style="margin-left: 8px;">
+                            <i class="fa fa-refresh" aria-hidden="true"></i> 重置
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- 获奖学生表格区域 -->
+        <div class="table-container">
+            <!-- 表格顶部工具栏 -->
+            <script type="text/html" id="tableTopToolbar">
+                <div class="layui-btn-container">
+                    <button class="layui-btn layui-btn-sm layui-btn-primary" lay-event="exportSelected">
+                        <i class="fa fa-file-excel-o" aria-hidden="true"></i> 导出选中数据
+                    </button>
+                    <button class="layui-btn layui-btn-sm layui-btn-warm" lay-event="refreshTable">
+                        <i class="fa fa-refresh" aria-hidden="true"></i> 刷新表格
+                    </button>
+                </div>
+            </script>
+
+            <!-- 获奖学生表格 -->
+            <table class="layui-table" id="awardStudentTable" lay-filter="awardStudentTable"></table>
+
+            <!-- 表格操作列模板 -->
+            <script type="text/html" id="tableOperate">
+                <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="viewDetail">
+                    <i class="fa fa-eye" aria-hidden="true"></i> 详情
+                </a>
+                <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="printCert">
+                    <i class="fa fa-print" aria-hidden="true"></i> 打印证书
+                </a>
+            </script>
+
+            <!-- 奖项等级标签模板 -->
+            <script type="text/html" id="awardLevelTemp">
+                {{#  if(d.awardLevel === '国家奖学金'){ }}
+                <span class="award-label label-national">{{d.awardLevel}}</span>
+                {{#  } else if(d.awardLevel === '国家励志奖学金'){ }}
+                <span class="award-label label-provincial">{{d.awardLevel}}</span>
+                {{#  } else { }}
+                <span class="award-label label-school">{{d.awardLevel}}</span>
+                {{#  } }}
+            </script>
+        </div>
+    </div>
+
+    <!-- 引入Layui核心JS -->
+    <script src="https://cdn.jsdelivr.net/npm/layui/dist/layui.js"></script>
+    <script>
+        layui.use(['form', 'table', 'laydate', 'layer', 'jquery'], function() {
+            var form = layui.form;
+            var table = layui.table;
+            var laydate = layui.laydate;
+            var layer = layui.layer;
+            var $ = layui.jquery;
+
+            // 年选择器渲染 （入学年份）
+            							// 加载日期模块laydate
+            							layui.use('laydate', function() {
+            								var laydate = layui.laydate;
+            								var initYear;
+            								laydate.render({
+            									elem: '#year', // 上面入学年份文本框的id
+            									type: 'year', // 显示年
+            									trigger: 'click',
+            									/* ready和change函数是为了实现选择年份时不用点确定直接关闭  */
+            									ready: function(date) { // 控件在打开时触发，回调返回一个参数：初始的日期时间对象
+            										initYear = date.year;
+            									},
+            									change: function(value, date, endDate) { // 年月日时间被切换时都会触发。回调返回三个参数，分别代表：生成的值、日期时间对象、结束的日期时间对象
+            										var selectYear = date.year;
+            										var differ = selectYear - initYear;
+            										if (differ != 15 && differ != -15) {
+            											if ($(".layui-laydate").length) {
+            												$("#year").val(value);
+            												$(".layui-laydate").remove();
+            											}
+            										}
+            										initYear = selectYear;
+            									}
+            								});
+            							});
+
+            // 2. 渲染获奖学生表格
+            var awardTable = table.render({
+                elem: '#awardStudentTable',
+                url: 'awardStudentList.json', // 实际项目替换为后端接口
+                toolbar: '#tableTopToolbar', // 表格顶部工具栏
+                defaultToolbar: ['filter', 'print', 'exports'],
+                cols: [[
+                    {type: 'checkbox', fixed: 'left', width: 45},
+                    {field: 'serialNum', title: '序号', width: 60, sort: true, align: 'center'},
+                    {field: 'stuId', title: '学号', width: 130, align: 'center'},
+                    {field: 'stuName', title: '学生姓名', width: 110, align: 'center'},
+                    {field: 'college', title: '所属院系', width: 170, align: 'center'},
+                    {field: 'major', title: '专业', width: 150, align: 'center'},
+                    {field: 'grade', title: '年级', width: 90, align: 'center'},
+                    {field: 'awardLevel', title: '奖项等级', width: 140, align: 'center', templet: '#awardLevelTemp'},
+                    {field: 'awardTime', title: '获奖时间', width: 130, align: 'center'},
+                    {field: 'awardAmount', title: '奖金金额', width: 110, align: 'center', templet: function(d) {
+                        return '¥' + d.awardAmount + '元';
+                    }},
+                    {field: 'reviewStatus', title: '审核状态', width: 110, align: 'center', templet: function(d) {
+                        return d.reviewStatus === '已审核' ? 
+                            '<span style="color:#52c41a;">已审核</span>' : 
+                            '<span style="color:#faad14;">待审核</span>';
+                    }},
+                    {fixed: 'right', title: '操作', width: 160, align: 'center', toolbar: '#tableOperate'}
+                ]],
+                page: true, // 开启分页
+                limit: 10, // 每页默认10条
+                limits: [10, 20, 30],
+                skin: 'line', // 表格边框样式
+                even: true, // 隔行变色
+                parseData: function(res) {
+                    // 适配Layui表格数据格式
+                    return {
+                        "code": res.success ? 0 : 1,
+                        "msg": res.message || "",
+                        "count": res.totalCount || 0,
+                        "data": res.dataList || []
+                    };
+                },
+                // 表格加载完成回调
+                done: function() {
+                    layer.msg('表格数据加载完成', {icon: 1, time: 1000});
+                }
+            });
+
+            // 3. 监听筛选表单提交
+            form.on('submit(doFilter)', function(data) {
+                // 处理筛选条件（如去除空值）
+                var filterParams = {};
+                for (var key in data.field) {
+                    if (data.field[key]) {
+                        filterParams[key] = data.field[key];
+                    }
+                }
+                // 重载表格，传递筛选条件
+                awardTable.reload({
+                    where: filterParams,
+                    page: {
+                        curr: 1 // 重置为第一页
+                    }
+                });
+                return false; // 阻止表单默认提交
+            });
+
+            // 4. 监听表格顶部工具栏事件
+            table.on('toolbar(awardStudentTable)', function(obj) {
+                var checkStatus = table.checkStatus(obj.config.id);
+                var selectedData = checkStatus.data;
+
+                // 批量导出选中数据
+                if (obj.event === 'exportSelected') {
+                    if (selectedData.length === 0) {
+                        layer.msg('请先选择要导出的数据', {icon: 2, time: 1500});
+                        return;
+                    }
+                    layer.confirm('确定导出选中的 ' + selectedData.length + ' 条获奖信息？', {
+                        title: '导出确认',
+                        icon: 3,
+                        btn: ['确认导出', '取消']
+                    }, function(index) {
+                        layer.close(index);
+                        // 模拟导出加载
+                        var loadIndex = layer.load(2, {shade: 0.2});
+                        setTimeout(function() {
+                            layer.close(loadIndex);
+                            layer.msg('导出成功！已生成Excel文件', {icon: 1, time: 1800});
+                        }, 1200);
+                    });
+                }
+
+                // 刷新表格
+                if (obj.event === 'refreshTable') {
+                    awardTable.reload();
+                    layer.msg('表格已刷新', {icon: 1, time: 1000});
+                }
+            });
+
+            // 5. 监听表格操作列事件
+            table.on('tool(awardStudentTable)', function(obj) {
+                var data = obj.data; // 当前行数据
+
+                // 查看获奖详情
+                if (obj.event === 'viewDetail') {
+                    layer.open({
+                        title: data.stuName + ' - 获奖详情',
+                        type: 1,
+                        area: ['750px

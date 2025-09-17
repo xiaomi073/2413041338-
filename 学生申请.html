@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生奖学金申请系统</title>
+    <!-- 引入Layui样式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui/dist/css/layui.css">
+    <style>
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+            font-family: "Helvetica Neue", Helvetica, PingFang SC, sans-serif;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        /* 头部样式 */
+        .header {
+            background-color: #16baaa;
+            color: #fff;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #16baaa;
+            font-size: 18px;
+        }
+        /* 流程导航样式 */
+        .process-nav {
+            padding: 30px 0;
+            background-color: #fafafa;
+            border-bottom: 1px solid #eee;
+        }
+        .process-list {
+            display: flex;
+            justify-content: space-between;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .process-list::before {
+            content: "";
+            position: absolute;
+            top: 18px;
+            left: 50px;
+            right: 50px;
+            height: 2px;
+            background-color: #eee;
+            z-index: 1;
+        }
+        .process-item {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            width: 160px;
+        }
+        .process-step {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: #eee;
+            color: #999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+        .process-name {
+            font-size: 14px;
+            color: #666;
+            transition: all 0.3s;
+        }
+        /* 激活和完成状态 */
+        .process-item.active .process-step,
+        .process-item.completed .process-step {
+            background-color: #16baaa;
+            color: #fff;
+        }
+        .process-item.active .process-name,
+        .process-item.completed .process-name {
+            color: #16baaa;
+        }
+        .process-item.active .process-name {
+            font-weight: 500;
+        }
+        /* 内容区域样式 */
+        .content {
+            padding: 30px;
+        }
+        .form-section {
+            margin-bottom: 30px;
+        }
+        .section-title {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        /* 表单样式 */
+        .layui-form-item {
+            margin-bottom: 20px;
+        }
+        .layui-form-label {
+            width: 120px;
+            font-weight: 500;
+            color: #555;
+        }
+        .layui-input-block {
+            margin-left: 150px;
+        }
+        .required::before {
+            content: "*";
+            color: #ff5722;
+            margin-right: 4px;
+        }
+        /* 上传区域 */
+        .upload-container {
+            border: 1px dashed #eee;
+            border-radius: 4px;
+            padding: 30px;
+            text-align: center;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        .upload-container:hover {
+            border-color: #16baaa;
+        }
+        .upload-icon {
+            font-size: 48px;
+            color: #16baaa;
+            margin-bottom: 15px;
+        }
+        .upload-text {
+            color: #666;
+            margin-bottom: 15px;
+        }
+        .file-list {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .file-icon {
+            font-size: 20px;
+            color: #1e9fff;
+            margin-right: 15px;
+        }
+        .file-info {
+            flex: 1;
+        }
+        .file-name {
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .file-size {
+            font-size: 12px;
+            color: #999;
+        }
+        .file-operate {
+            color: #ff5722;
+            cursor: pointer;
+        }
+        /* 按钮区域 */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 40px;
+            padding: 20px 0;
+            border-top: 1px solid #eee;
+        }
+        .layui-btn-normal {
+            background-color: #16baaa;
+            border-color: #16baaa;
+        }
+        .layui-btn-normal:hover {
+            background-color: #14a393;
+            border-color: #14a393;
+        }
+        /* 进度跟踪 */
+        .progress-detail {
+            margin-top: 30px;
+            border-radius: 4px;
+            border: 1px solid #eee;
+            overflow: hidden;
+        }
+        .progress-header {
+            background-color: #fafafa;
+            padding: 12px 20px;
+            border-bottom: 1px solid #eee;
+            font-weight: 500;
+            color: #333;
+        }
+        .progress-item:last-child {
+            padding-bottom: 0;
+        }
+        .progress-item::before {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 16px;
+            bottom: 0;
+            width: 2px;
+            background-color: #eee;
+        }
+        .progress-item:last-child::before {
+            display: none;
+        }
+        .progress-title {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .progress-time {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+        .progress-content {
+            color: #666;
+            line-height: 1.6;
+        }
+        /* 响应式适配 */
+        @media screen and (max-width: 768px) {
+            .process-list {
+                flex-wrap: wrap;
+            }
+            .process-item {
+                width: 50%;
+                margin-bottom: 20px;
+            }
+            .process-list::before {
+                display: none;
+            }
+            .layui-form-label {
+                width: 80px;
+            }
+            .layui-input-block {
+                margin-left: 110px;
+            }
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 -->
+        <div class="header">
+            <div class="header-title">学生奖学金申请系统</div>
+            <div class="user-info">
+                <div class="user-avatar"><i class="layui-icon layui-icon-user"></i></div>
+                <button class="layui-btn layui-btn-mini layui-btn-primary">退出登录</button>
+            </div>
+        </div>
+        <!-- 流程导航 -->
+        <div class="process-nav">
+            <div class="process-list">
+                <div class="process-item completed">
+                    <div class="process-step">1</div>
+                    <div class="process-name">选择奖学金类型</div>
+                </div>
+                <div class="process-item active">
+                    <div class="process-step">2</div>
+                    <div class="process-name">填写申请信息</div>
+                </div>
+                <div class="process-item">
+                    <div class="process-step">3</div>
+                    <div class="process-name">上传证明材料</div>
+                </div>
+                <div class="process-item">
+                    <div class="process-step">4</div>
+                    <div class="process-name">提交审核</div>
+                </div>
+                <div class="process-item">
+                    <div class="process-step">5</div>
+                    <div class="process-name">查看审核结果</div>
+                </div>
+            </div>
+        </div>
+        <!-- 内容区域 -->
+        <div class="content">
+            <!-- 奖学金类型选择 -->
+            <div class="form-section">
+                <form class="layui-form">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">奖学金类型</label>
+                        <div class="layui-input-block">
+                            <select lay-verify="required">
+                                <option value="0">请选择奖学金类型</option>
+                                <option value="1">国家励志奖学金</option>
+                                <option value="2">国家奖学金</option>
+                                <option value="3">校级一等奖学金</option>
+                                <option value="4">校级二等奖学金</option>
+                                <option value="5">校级三等奖学金</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <!-- 基本信息 -->
+            <div class="form-section">
+                <div class="section-title">一、基本信息</div>
+                <form class="layui-form" lay-filter="applyForm">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">姓名</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="username" placeholder="请输入姓名" class="layui-input">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">学号</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="studentId" placeholder="请输入学号" class="layui-input">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">院系</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="department" placeholder="请输入学院" class="layui-input">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">专业班级</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="class" placeholder="请输入班级" class="layui-input">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">入学年份</label>
+                        <div class="layui-input-block">
+                            <input type="text" id="enrollYear" name="enrollYear" value="2023" class="layui-input" lay-verify="required" readonly>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">联系电话</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="phone" placeholder="请输入联系电话" class="layui-input" lay-verify="required|phone">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">电子邮箱</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="email" placeholder="请输入电子邮箱" class="layui-input" lay-verify="required|email">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <!-- 学业成绩信息 -->
+            <div class="form-section">
+                <div class="section-title">二、学业成绩信息</div>
+                <form class="layui-form" lay-filter="scoreForm">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">当前学年</label>
+                        <div class="layui-input-block">
+                            <select name="schoolYear" lay-verify="required">
+                                <option value="">请选择当前学年</option>
+                                <option value="2023-2024">2023-2024学年</option>
+                                <option value="2024-2025">2024-2025学年</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">当前学期</label>
+                        <div class="layui-input-block">
+                            <select name="semester" lay-verify="required">
+                                <option value="">请选择当前学期</option>
+                                <option value="1">第一学期</option>
+                                <option value="2">第二学期</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">专业排名</label>
+                        <div class="layui-input-block">
+                            <div class="layui-input-inline" style="width: 120px;">
+                                <input type="number" name="rank" placeholder="排名" class="layui-input" lay-verify="required" min="1">
+                            </div>
+                            <div class="layui-form-mid">/</div>
+                            <div class="layui-input-inline" style="width: 120px;">
+                                <input type="number" name="total" placeholder="总人数" class="layui-input" lay-verify="required" min="1">
+                            </div>
+                            <div class="layui-form-mid layui-word-aux">（例：1/50 表示专业第1名，共50人）</div>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">平均绩点(GPA)</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="gpa" placeholder="请输入平均绩点" class="layui-input" lay-verify="required|number">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">是否有挂科</label>
+                        <div class="layui-input-block">
+                            <input type="radio" name="failCourse" value="0" title="无" >
+                            <input type="radio" name="failCourse" value="1" title="有">
+                        </div>
+                    </div>
+                    <div class="layui-form-item" id="failCourseDetail" style="display: none;">
+                        <label class="layui-form-label">挂科科目</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="failCourseName" placeholder="请输入挂科科目（多个科目用逗号分隔）" class="layui-input">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <!-- 获奖及荣誉信息 -->
+            <div class="form-section">
+                <div class="section-title">三、获奖及荣誉信息</div>
+                <form class="layui-form" lay-filter="awardForm">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">获奖情况</label>
+                        <div class="layui-input-block">
+                            <textarea name="awardDesc" class="layui-textarea" placeholder="请详细描述获奖情况（包括奖项名称、颁发单位、颁发时间等，无则填“无”）"></textarea>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">荣誉称号</label>
+                        <div class="layui-input-block">
+                            <textarea name="honorDesc" class="layui-textarea" placeholder="请详细描述获得的荣誉称号（包括称号名称、颁发单位、颁发时间等，无则填“无”）"></textarea>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">其他成果</label>
+                        <div class="layui-input-block">
+                            <textarea name="otherAchievement" class="layui-textarea" placeholder="请填写其他成果（如科研成果、竞赛获奖、社会实践等，无则填“无”）"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <!-- 证明材料上传 -->
+            <div class="form-section">
+                <div class="section-title">四、证明材料上传</div>
+                <form class="layui-form" lay-filter="fileForm">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">成绩单</label>
+                        <div class="layui-input-block">
+                            <div class="upload-container" id="transcriptUpload">
+                                <i class="layui-icon layui-icon-file-b upload-icon"></i>
+                                <div class="upload-text">点击或拖拽文件至此处上传</div>
+                                <button type="button" class="layui-btn layui-btn-normal layui-btn-sm">选择文件</button>
+                                <input type="file" class="layui-upload-file" accept=".pdf,.doc,.docx,.jpg,.png">
+                            </div>
+                            <div class="file-list" id="transcriptFileList"></div>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label required">获奖证书</label>
+                        <div class="layui-input-block">
+                            <div class="upload-container" id="certificateUpload">
+                                <i class="layui-icon layui-icon-file-b upload-icon"></i>
+                                <div class="upload-text">点击或拖拽文件至此处上传（可上传多个文件）</div>
+                                <button type="button" class="layui-btn layui-btn-normal layui-btn-sm">选择文件</button>
+                                <input type="file" class="layui-upload-file" accept=".pdf,.doc,.docx,.jpg,.png" multiple>
+                            </div>
+                            <div class="file-list" id="certificateFileList"></div>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">其他证明材料</label>
+                        <div class="layui-input-block">
+                            <div class="upload-container" id="otherFileUpload">
+                                <i class="layui-icon layui-icon-file-b upload-icon"></i>
+                                <div class="upload-text">点击或拖拽文件至此处上传（可上传多个文件）</div>
+                                <button type="button" class="layui-btn layui-btn-normal layui-btn-sm">选择文件</button>
+                                <input type="file" class="layui-upload-file" accept=".pdf,.doc,.docx,.jpg,.png" multiple>
+                            </div>
+                            <div class="file-list" id="otherFileList"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <!-- 操作按钮 -->
+            <div class="btn-group">
+                <button class="layui-btn layui-btn-normal" id="prevStep">上一步</button>
+				 <button class="layui-btn layui-btn-normal" lay-submit lay-filter="saveDraft">保存草稿</button>
+                <button class="layui-btn layui-btn-normal" lay-submit lay-filter="nextStep">下一步（提交审核）</button>
+            </div>
+        </div>
+    </div>
+    <!-- 引入Layui JS -->
+    <script src="https://cdn.jsdelivr.net/npm/layui/dist/layui.js"></script>
+    <script>
+        layui.use(['form', 'laydate', 'upload', 'layer'], function() {
+            var form = layui.form;
+            var laydate = layui.laydate;
+            var upload = layui.upload;
+            var layer = layui.layer;
+            // 入学年份选择器
+            laydate.render({
+                elem: '#enrollYear',
+                type: 'year',
+                max: '2024',
+                min: '2018'
+            });
+            // 监听挂科选择框
+            form.on('radio(failCourse)', function(data) {
+                document.getElementById('failCourseDetail').style.display = data.value == 1 ? 'block' : 'none';
+            });
+            // 初始化上传组件
+            function initUpload(uploadId, fileListId) {
+                var uploadElem = document.getElementById(uploadId);
+                var fileListElem = document.getElementById(fileListId);
+                var fileInput = uploadElem.querySelector('.layui-upload-file');
+                var btn = uploadElem.querySelector('.layui-btn');
+                // 点击按钮触发文件选择
+                btn.addEventListener('click', () => fileInput.click());
+                // 监听文件选择
+                fileInput.addEventListener('change', function(e) {
+                    Array.from(e.target.files).forEach(file => {
+                        if (file.size > 5 * 1024 * 1024) {
+                            layer.msg(`文件《${file.name}》超过5MB，请压缩后上传`, { icon: 2 });
+                            return;
+                        }
+                        addFileToFileList(file, fileListElem);
+                    });
+                    fileInput.value = ''; // 清空文件输入
+                });
+                // 拖拽上传
+                uploadElem.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    uploadElem.style.borderColor = '#16baaa';
+                });
+                uploadElem.addEventListener('dragleave', () => {
+                    uploadElem.style.borderColor = '#eee';
+                });
+                uploadElem.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    uploadElem.style.borderColor = '#eee';
+                    Array.from(e.dataTransfer.files).forEach(file => {
+                        if (file.size > 5 * 1024 * 1024) {
+                            layer.msg(`文件《${file.name}》超过5MB，请压缩后上传`, { icon: 2 });
+                            return;
+                        }
+                        addFileToFileList(file, fileListElem);
+                    });
+                });
+            }
+            // 添加文件到文件列表
+            function addFileToFileList(file, fileListElem) {
+                let fileSize = (file.size / 1024).toFixed(2) + 'KB';
+                if (file.size > 1024 * 1024) {
+                    fileSize = (file.size / (1024 * 1024)).toFixed(2) + 'MB';
+                }
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <div class="file-icon"><i class="layui-icon layui-icon-file-b"></i></div>
+                    <div class="file-info">
+                        <div class="file-name">${file.name}</div>
+                        <div class="file-size">${fileSize} · 上传中...</div>
+                    </div>
+                    <div class="file-operate" onclick="deleteFile(this)">
+                        <i class="layui-icon layui-icon-close"></i>
+                    </div>
+                `;
+                fileListElem.appendChild(fileItem);
+                // 模拟上传进度
+                setTimeout(() => {
+                    const fileSizeElem = fileItem.querySelector('.file-size');
+                    fileSizeElem.textContent = `${fileSize} · 上传完成`;
+                    fileSizeElem.style.color = '#16baaa';
+                }, 1500);
+            }
+            // 删除文件
+            window.deleteFile = function(elem) {
+                elem.closest('.file-item').remove();
+            };
+            // 监听保存草稿
+            form.on('submit(saveDraft)', function() {
+                // 收集表单数据逻辑
+                layer.msg('草稿保存成功！', { icon: 1, time: 1500 });
+                return false;
+            });
+            // 监听下一步
+            form.on('submit(nextStep)', function() {
+                // 表单验证逻辑
+                const transcriptFiles = document.getElementById('transcriptFileList').querySelectorAll('.file-item').length;
+                const certificateFiles = document.getElementById('certificateFileList').querySelectorAll('.file-item').length;
+                
+                if (transcriptFiles === 0) {
+                    layer.msg('请上传成绩单', { icon: 2 });
+                    return false;
+                }
+                if (certificateFiles === 0) {
+                    layer.msg('请上传获奖证书', { icon: 2 });
+                    return false;
+                }
+                layer.msg('信息填写完成，即将进入材料上传确认步骤', { icon: 1, time: 1500 });
+                return false;
+            });
+            // 上一步按钮点击事件
+            document.getElementById('prevStep').addEventListener('click', function() {
+                layer.confirm('确定返回上一步吗？当前填写的信息将自动保存为草稿', {
+                    title: '提示', icon: 3
+                }, index => {
+                    layer.msg('已返回上一步', { icon: 0, time: 1500 });
+                    layer.close(index);
+                });
+            });
+            // 初始化上传组件
+            initUpload('transcriptUpload', 'transcriptFileList');
+            initUpload('certificateUpload', 'certificateFileList');
+            initUpload('otherFileUpload', 'otherFileList');
+        });
+    </script>
+</body>
+</html>
+    
